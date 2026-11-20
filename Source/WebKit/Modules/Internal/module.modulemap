@@ -274,6 +274,18 @@ module WebKit_Internal [system] {
         export *
     }
 
+    module PlaybackSessionInterfaceSwiftMedia {
+        requires cplusplus20
+        header "../../Platform/cocoa/PlaybackSessionInterfaceSwiftMedia.h"
+        export *
+    }
+
+    module VideoPresentationInterfaceSwiftMedia {
+        requires cplusplus20
+        header "../../Platform/cocoa/VideoPresentationInterfaceSwiftMedia.h"
+        export *
+    }
+
     module WebBackForwardListItem {
         requires cplusplus20
         header "../../Shared/WebBackForwardListItem.h"

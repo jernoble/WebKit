@@ -292,7 +292,7 @@ RPATH_LDFLAGS = $(RPATH_LDFLAGS_$(USE_STAGING_INSTALL_PATH));
 // StagedFrameworks/WebKit.framework/Versions/A/ => StagedFrameworks/
 RPATH_LDFLAGS_YES = -rpath @loader_path/../../..;
 
-OTHER_LDFLAGS = $(inherited) -lsqlite3 -iframework $(SDK_DIR)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks $(UNEXPORTED_SYMBOL_LDFLAGS) $(FRAMEWORK_AND_LIBRARY_LDFLAGS) $(OTHER_LDFLAGS_DELAY_INIT) $(OTHER_LDFLAGS_SHARED_CACHE) $(SOURCE_VERSION_LDFLAGS) $(WK_CLANG_PGO_USE_LDFLAGS) $(WK_CLANG_PGO_GEN_FLAGS) $(WK_NO_STATIC_INITIALIZERS) $(RPATH_LDFLAGS);
+OTHER_LDFLAGS = $(inherited) -lsqlite3 -iframework $(SDK_DIR)$(SYSTEM_LIBRARY_DIR)/PrivateFrameworks $(UNEXPORTED_SYMBOL_LDFLAGS) $(FRAMEWORK_AND_LIBRARY_LDFLAGS) $(OTHER_LDFLAGS_DELAY_INIT) $(OTHER_LDFLAGS_SHARED_CACHE) $(SOURCE_VERSION_LDFLAGS) $(WK_CLANG_PGO_USE_LDFLAGS) $(WK_CLANG_PGO_GEN_FLAGS) $(WK_NO_STATIC_INITIALIZERS) $(RPATH_LDFLAGS) $(WK_SWIFTMEDIA_LDFLAGS_$(WK_USE_SWIFTMEDIA));
 
 OTHER_LDFLAGS_DELAY_INIT[sdk=iphone*] = -Wl,-delay_framework,CoreTelephony;
 OTHER_LDFLAGS_DELAY_INIT[sdk=appletv*] = ;
@@ -354,7 +354,7 @@ SWIFT_OBJC_INTEROP_MODE = objcxx;
 SWIFT_OBJC_INTERFACE_HEADER_NAME = WebKit-Swift-Generated.h;
 
 // FIXME: (rdar://149474443) Swift/Cxx interop does not respect CLANG_CXX_LANGUAGE_STANDARD = "c++2b";
-OTHER_SWIFT_FLAGS = $(inherited) -Xcc -std=c++2b -Xfrontend -emit-clang-header-min-access -Xfrontend internal -Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib -enable-experimental-feature RequiresObjC=Foundation $(WK_SWIFT_PGO_USE_FLAGS) $(WK_SWIFT_PGO_GEN_FLAGS);
+OTHER_SWIFT_FLAGS = $(inherited) -Xcc -std=c++2b -Xfrontend -emit-clang-header-min-access -Xfrontend internal -Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib -enable-experimental-feature RequiresObjC=Foundation $(WK_SWIFT_PGO_USE_FLAGS) $(WK_SWIFT_PGO_GEN_FLAGS) $(WK_SWIFTMEDIA_SWIFT_FLAGS_$(WK_USE_SWIFTMEDIA));
 
 INSTALLHDRS_SCRIPT_PHASE = YES;
 INSTALLHDRS_COPY_PHASE = YES;
@@ -375,3 +375,11 @@ WK_TRACE_POINTS_OUTPUT_PATH = $(WK_TRACE_POINTS_OUTPUT_PATH_USE_OVERRIDE_FRAMEWO
 WK_TRACE_POINTS_OUTPUT_PATH_USE_OVERRIDE_FRAMEWORKS_DIR_NO_macosx = $(DSTROOT)/AppleInternal/Library/Ariadne/Plists/WebKit.plist;
 WK_TRACE_POINTS_OUTPUT_PATH_USE_OVERRIDE_FRAMEWORKS_DIR_NO_iphoneos = $(DSTROOT)/AppleInternal/Library/Ariadne/Plists/WebKit.plist;
 WK_TRACE_POINTS_OUTPUT_PATH_USE_OVERRIDE_FRAMEWORKS_DIR_NO_xros = $(DSTROOT)/AppleInternal/Library/Ariadne/Plists/WebKit.plist;
+
+// Opt-in build against a SwiftMedia build's products, because the SDK's libSwiftMediaMacros.dylib doesn't load yet. The frameworks are weak-linked so a system without them still loads WebKit.
+WK_USE_SWIFTMEDIA = NO;
+WK_SWIFTMEDIA_PRODUCTS_DIR = ;
+FRAMEWORK_SEARCH_PATHS = $(inherited) $(WK_SWIFTMEDIA_FRAMEWORK_SEARCH_PATHS_$(WK_USE_SWIFTMEDIA));
+WK_SWIFTMEDIA_FRAMEWORK_SEARCH_PATHS_YES = "$(WK_SWIFTMEDIA_PRODUCTS_DIR)";
+WK_SWIFTMEDIA_SWIFT_FLAGS_YES = -load-plugin-library "$(WK_SWIFTMEDIA_PRODUCTS_DIR)/libSwiftMediaMacros.dylib" -I "$(SDK_DIR)/usr/local/include";
+WK_SWIFTMEDIA_LDFLAGS_YES = -weak_framework SwiftMedia -weak_framework _SwiftMedia_SwiftUI;

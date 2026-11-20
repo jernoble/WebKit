@@ -351,6 +351,12 @@ bool HTMLVideoElement::supportsFullscreen(HTMLMediaElementEnums::VideoFullscreen
         return true;
 #endif
 
+#if HAVE(SWIFT_MEDIA_FRAMEWORK)
+    // Fullscreen is implemented by MediaView, so it doesn't depend on the Fullscreen API being enabled or supported for this element.
+    if (document().settings().swiftMediaPlaybackControlsEnabled())
+        return page->chrome().client().supportsVideoFullscreen(videoFullscreenMode);
+#endif
+
 #if ENABLE(FULLSCREEN_API)
 #if PLATFORM(IOS_FAMILY)
     // Fullscreen implemented by player.

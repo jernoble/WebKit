@@ -38,9 +38,11 @@
 #import "PageClient.h"
 #import "PlaybackSessionInterfaceAVKit.h"
 #import "PlaybackSessionInterfaceLMK.h"
+#import "PlaybackSessionInterfaceSwiftMedia.h"
 #import "PlaybackSessionManagerProxy.h"
 #import "VideoPresentationInterfaceAVKit.h"
 #import "VideoPresentationInterfaceLMK.h"
+#import "VideoPresentationInterfaceSwiftMedia.h"
 #import "VideoPresentationManagerMessages.h"
 #import "VideoPresentationManagerProxyMessages.h"
 #import "WKVideoView.h"
@@ -739,6 +741,12 @@ void VideoPresentationManagerProxy::requestRouteSharingPolicyAndContextUID(Playb
 
 static Ref<PlatformVideoPresentationInterface> videoPresentationInterface(WebPageProxy& page, PlatformPlaybackSessionInterface& playbackSessionInterface)
 {
+#if HAVE(SWIFT_MEDIA_FRAMEWORK)
+    // PlaybackSessionManagerProxy picks its interface from the same preference, so this is always the SwiftMedia one.
+    if (page.preferences().swiftMediaPlaybackControlsEnabled())
+        return VideoPresentationInterfaceSwiftMedia::create(downcast<PlaybackSessionInterfaceSwiftMedia>(playbackSessionInterface));
+#endif
+
 #if HAVE(AVEXPERIENCECONTROLLER)
     if (page.preferences().isAVExperienceControllerFullscreenEnabled())
         return VideoPresentationInterfaceAVKit::create(playbackSessionInterface);
@@ -1135,6 +1143,12 @@ void VideoPresentationManagerProxy::setupFullscreenWithID(IPC::Connection& conne
 
 #if PLATFORM(IOS_FAMILY)
     MESSAGE_CHECK((videoFullscreenMode | HTMLMediaElementEnums::VideoFullscreenModeAllValidBitsMask) == HTMLMediaElementEnums::VideoFullscreenModeAllValidBitsMask);
+#elif HAVE(SWIFT_MEDIA_FRAMEWORK)
+    // The SwiftMedia interface presents standard fullscreen as well as Picture in Picture. The built-in macOS interface asserts Picture in Picture only, because standard fullscreen there is element fullscreen.
+    if (page->preferences().swiftMediaPlaybackControlsEnabled())
+        MESSAGE_CHECK((videoFullscreenMode | HTMLMediaElementEnums::VideoFullscreenModeAllValidBitsMask) == HTMLMediaElementEnums::VideoFullscreenModeAllValidBitsMask);
+    else
+        MESSAGE_CHECK(videoFullscreenMode == HTMLMediaElementEnums::VideoFullscreenModePictureInPicture); // setupFullscreen() ASSERTs this so catch it here while we can still fail the message
 #else
     MESSAGE_CHECK(videoFullscreenMode == HTMLMediaElementEnums::VideoFullscreenModePictureInPicture); // setupFullscreen() ASSERTs this so catch it here while we can still fail the message
 #endif

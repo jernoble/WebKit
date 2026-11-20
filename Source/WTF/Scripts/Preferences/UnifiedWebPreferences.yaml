@@ -6388,6 +6388,15 @@ SuppressesIncrementalRendering:
   status: embedder
   defaultValue: false
 
+SwiftMediaPlaybackControlsEnabled:
+  type: bool
+  status: internal
+  category: media
+  humanReadableName: "SwiftMedia Playback Controls"
+  humanReadableDescription: "Present fullscreen and Picture in Picture video with SwiftMedia-UI's MediaView. On macOS this replaces video-in-element-fullscreen for the native media controls."
+  condition: HAVE(SWIFT_MEDIA_FRAMEWORK)
+  defaultValue: false
+
 SwitchControlEnabled:
   type: bool
   status: stable

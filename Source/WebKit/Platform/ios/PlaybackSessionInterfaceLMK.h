@@ -31,6 +31,7 @@
 #include <WebCore/PlaybackSessionInterfaceCocoa.h>
 #include <wtf/Observer.h>
 #include <wtf/TZoneMalloc.h>
+#include <wtf/TypeCasts.h>
 
 OBJC_CLASS WKLinearMediaPlayerDelegate;
 
@@ -45,6 +46,7 @@ public:
 
     WebAVPlayerController *playerController() const final { return nullptr; }
     WKSLinearMediaPlayer *linearMediaPlayer() const final;
+    bool isPlaybackSessionInterfaceLMK() const final { return true; }
     void durationChanged(double) final;
     void currentTimeChanged(double, double) final;
     void bufferedTimeChanged(double) final { }
@@ -82,5 +84,9 @@ private:
 };
 
 } // namespace WebKit
+
+SPECIALIZE_TYPE_TRAITS_BEGIN(WebKit::PlaybackSessionInterfaceLMK)
+    static bool isType(const WebCore::PlaybackSessionInterfaceCocoa& interface) { return interface.isPlaybackSessionInterfaceLMK(); }
+SPECIALIZE_TYPE_TRAITS_END()
 
 #endif // ENABLE(LINEAR_MEDIA_PLAYER)

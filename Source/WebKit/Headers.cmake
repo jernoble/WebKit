@@ -586,6 +586,7 @@ set(WebKit_PROJECT_HEADERS
 
     WebKitSwift/StageMode/WKStageMode.h
 
+
     WebKitSwift/TextAnimation/WKSTextStyleSourceDelegate.h
     WebKitSwift/TextAnimation/WKTextAnimationManagerIOS.h
 

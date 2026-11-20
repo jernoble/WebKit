@@ -30,6 +30,7 @@
 
 #include <WebCore/PlaybackSessionInterfaceCocoa.h>
 #include <wtf/TZoneMalloc.h>
+#include <wtf/TypeCasts.h>
 
 namespace WebCore {
 
@@ -42,6 +43,7 @@ public:
     // PlaybackSessionInterfaceCocoa
     WebAVPlayerController *playerController() const final { return { }; }
     WKSLinearMediaPlayer *linearMediaPlayer() const final { return { }; }
+    bool isPlaybackSessionInterfaceTVOS() const final { return true; }
     void durationChanged(double) final { }
     void currentTimeChanged(double, double) final { }
     void bufferedTimeChanged(double) final { }
@@ -63,5 +65,9 @@ private:
 };
 
 } // namespace WebCore
+
+SPECIALIZE_TYPE_TRAITS_BEGIN(WebCore::PlaybackSessionInterfaceTVOS)
+    static bool isType(const WebCore::PlaybackSessionInterfaceCocoa& interface) { return interface.isPlaybackSessionInterfaceTVOS(); }
+SPECIALIZE_TYPE_TRAITS_END()
 
 #endif // PLATFORM(APPLETV)

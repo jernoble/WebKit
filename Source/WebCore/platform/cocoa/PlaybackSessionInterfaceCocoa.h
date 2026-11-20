@@ -99,7 +99,14 @@ public:
 
     virtual void swapFullscreenModesWith(PlaybackSessionInterfaceCocoa&) { }
 
+    virtual bool isPlaybackSessionInterfaceAVKit() const { return false; }
+    virtual bool isPlaybackSessionInterfaceAVKitLegacy() const { return false; }
+    virtual bool isPlaybackSessionInterfaceLMK() const { return false; }
     virtual bool isPlaybackSessionInterfaceMac() const { return false; }
+#if HAVE(SWIFT_MEDIA_FRAMEWORK)
+    virtual bool isPlaybackSessionInterfaceSwiftMedia() const { return false; }
+#endif
+    virtual bool isPlaybackSessionInterfaceTVOS() const { return false; }
 
 #if !RELEASE_LOG_DISABLED
     uint64_t logIdentifier() const;

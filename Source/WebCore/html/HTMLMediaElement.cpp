@@ -8013,6 +8013,12 @@ bool HTMLMediaElement::videoUsesElementFullscreen() const
         return false;
 #endif
 
+#if HAVE(SWIFT_MEDIA_FRAMEWORK)
+    // MediaView presents standard fullscreen itself, on macOS as well as iOS, so the native controls' fullscreen button no longer takes the element fullscreen.
+    if (document().settings().swiftMediaPlaybackControlsEnabled())
+        return false;
+#endif
+
 #if PLATFORM(IOS_FAMILY)
     if (document().settings().videoFullscreenRequiresElementFullscreen())
         return true;

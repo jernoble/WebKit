@@ -31,6 +31,7 @@
 #import "MessageSenderInlines.h"
 #import "PlaybackSessionInterfaceAVKit.h"
 #import "PlaybackSessionInterfaceLMK.h"
+#import "PlaybackSessionInterfaceSwiftMedia.h"
 #import "PlaybackSessionManagerMessages.h"
 #import "PlaybackSessionManagerProxyMessages.h"
 #import "VideoPresentationManagerProxy.h"
@@ -628,6 +629,11 @@ void PlaybackSessionManagerProxy::sendToWebProcess(PlaybackSessionContextIdentif
 
 static Ref<PlatformPlaybackSessionInterface> playbackSessionInterface(WebPageProxy& page, PlaybackSessionModel& model)
 {
+#if HAVE(SWIFT_MEDIA_FRAMEWORK)
+    if (page.preferences().swiftMediaPlaybackControlsEnabled())
+        return PlaybackSessionInterfaceSwiftMedia::create(model);
+#endif
+
 #if HAVE(AVEXPERIENCECONTROLLER)
     if (page.preferences().isAVExperienceControllerFullscreenEnabled())
         return PlaybackSessionInterfaceAVKit::create(model);
